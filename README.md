@@ -3,7 +3,7 @@
 A full-stack MERN web app that helps students keep track of every internship and placement application in one place: where they applied, what stage each one is at, and which deadlines are coming up.
 
 > **Live demo:** TODO — add your deployed link or a demo video link here
-> **Author:** TODO — your name
+> **Author:** Kasoju Sindhu
 
 ---
 
@@ -25,7 +25,8 @@ InternTrack gives each student a private account where they record their applica
 - Every user only ever sees their own data
 
 **Applications**
-- Add, view, edit and delete applications (company, role, status, work mode, location, stipend, job link, deadline, applied-on date, notes)
+- Add, view, edit and delete applications (company, role, status, work mode, priority, location, stipend, job link, deadline, applied-on date, notes)
+- Set a priority (Low / Medium / High) for each application
 - Change an application's status straight from the list
 - Status history: every status change is recorded with a timestamp and shown on the application's page
 - Search by company or role, filter by status, sort by newest, oldest, deadline or company name
@@ -40,7 +41,7 @@ InternTrack gives each student a private account where they record their applica
 - Consistent JSON error responses with per-field messages
 - Loading, empty and error states on every page, with retry buttons
 - Responsive layout: the table turns into cards on phones
-- 32 unit tests and 27 integration tests for the API (Jest + Supertest)
+- 32 unit tests and 31 integration tests for the API (Jest + Supertest)
 
 ## 3. Technologies used
 
@@ -122,7 +123,7 @@ interntrack/
 
 **User:** `name`, `email` (unique, lowercase), `password` (bcrypt hash, never returned), timestamps
 
-**Application:** `user` (owner), `company`*, `role`*, `status` (Wishlist / Applied / Assessment / Interview / Offer / Rejected), `workMode` (On-site / Remote / Hybrid), `location`, `stipend` (₹ per month), `jobLink`, `deadline`, `appliedOn`, `notes`, `statusHistory[]` ({ status, changedAt }), timestamps. Indexed on `user` and `{ user, deadline }`.
+**Application:** `user` (owner), `company`*, `role`*, `status` (Wishlist / Applied / Assessment / Interview / Offer / Rejected), `workMode` (On-site / Remote / Hybrid), `priority` (Low / Medium / High, default Medium), `location`, `stipend` (₹ per month), `jobLink`, `deadline`, `appliedOn`, `notes`, `statusHistory[]` ({ status, changedAt }), timestamps. Indexed on `user` and `{ user, deadline }`.
 
 ### REST API
 
@@ -148,7 +149,7 @@ Success responses look like `{ "success": true, "data": ... }`. Errors look like
 **Prerequisites:** Node.js 18 or newer (20/22 LTS recommended), npm, Git, and a MongoDB database. A free [MongoDB Atlas](https://www.mongodb.com/cloud/atlas) cluster or a local MongoDB Community Server both work.
 
 ```bash
-git clone https://github.com/TODO-your-username/interntrack.git
+git clone https://github.com/sindhukasoju/interntrack.git
 cd interntrack
 
 # Backend
