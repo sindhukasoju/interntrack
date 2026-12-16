@@ -43,12 +43,40 @@ describe('creating applications', () => {
     });
 
     expect(res.status).toBe(201);
-    expect(res.body.data).toMatchObject({ company: 'Frigga Cloud Labs', status: 'Assessment', stipend: 30000 });
+    expect(res.body.data).toMatchObject({ company: 'Frigga Cloud Labs', status: 'Assessment', priority: 'Medium', stipend: 30000 });
     expect(res.body.data.statusHistory).toHaveLength(1);
 
     const saved = await Application.findById(res.body.data._id);
     expect(saved.user.toString()).toBe(asha.userId);
     expect(saved.deadline.toISOString()).toBe('2026-12-18T00:00:00.000Z');
+  });
+
+  it('saves a valid priority when provided', async () => {
+    const asha = await loginAs('Asha');
+    const res = await asha.post('/api/applications', {
+      company: 'Frigga Cloud Labs',
+      role: 'Software Developer Intern',
+      priority: 'High',
+    });
+
+    expect(res.status).toBe(201);
+    expect(res.body.data.priority).toBe('High');
+
+    const saved = await Application.findById(res.body.data._id);
+    expect(saved.priority).toBe('High');
+  });
+
+  it('rejects an invalid priority with 400', async () => {
+    const asha = await loginAs('Asha');
+    const res = await asha.post('/api/applications', {
+      company: 'Frigga Cloud Labs',
+      role: 'Software Developer Intern',
+      priority: 'Urgent',
+    });
+
+    expect(res.status).toBe(400);
+    expect(res.body.errors.map((e) => e.field)).toEqual(['priority']);
+    expect(await Application.countDocuments()).toBe(0);
   });
 
   it('ignores a "user" field in the body (cannot create for someone else)', async () => {
@@ -174,6 +202,14 @@ describe('reading, updating and deleting one application', () => {
 
     const reloaded = await asha.get(`/api/applications/${id}`);
     expect(reloaded.body.data.priority).toBe('High');
+  });
+
+  it('rejects an invalid priority on update', async () => {
+    const res = await asha.patch(`/api/applications/${id}`, { priority: 'Urgent' });
+    expect(res.status).toBe(400);
+    expect(res.body.errors.map((e) => e.field)).toEqual(['priority']);
+    const saved = await Application.findById(id);
+    expect(saved.priority).toBe('Medium');
   });
 
   it('rejects an invalid status on update', async () => {
