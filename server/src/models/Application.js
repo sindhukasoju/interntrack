@@ -1,5 +1,5 @@
 const mongoose = require('mongoose');
-const { STATUSES, WORK_MODES } = require('../constants');
+const { STATUSES, WORK_MODES, PRIORITIES } = require('../constants');
 
 // One entry per status change, so the user can see how an application progressed.
 const statusChangeSchema = new mongoose.Schema(
@@ -35,6 +35,11 @@ const applicationSchema = new mongoose.Schema(
       type: String,
       enum: { values: WORK_MODES, message: '{VALUE} is not a valid work mode' },
       default: 'On-site',
+    },
+    priority: {
+      type: String,
+      enum: { values: PRIORITIES, message: '{VALUE} is not a valid priority' },
+      default: 'Medium',
     },
     location: { type: String, trim: true, maxlength: 100, default: '' },
     stipend: { type: Number, min: [0, 'Stipend cannot be negative'], default: null }, // per month, INR

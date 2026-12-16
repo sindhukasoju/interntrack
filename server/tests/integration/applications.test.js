@@ -167,6 +167,15 @@ describe('reading, updating and deleting one application', () => {
     expect(res.body.data).toMatchObject({ company: 'Frigga Cloud Labs', notes: 'Submitted repo', deadline: null });
   });
 
+  it('persists a priority update when the application is retrieved again', async () => {
+    const updated = await asha.patch(`/api/applications/${id}`, { priority: 'High' });
+    expect(updated.status).toBe(200);
+    expect(updated.body.data.priority).toBe('High');
+
+    const reloaded = await asha.get(`/api/applications/${id}`);
+    expect(reloaded.body.data.priority).toBe('High');
+  });
+
   it('rejects an invalid status on update', async () => {
     const res = await asha.patch(`/api/applications/${id}`, { status: 'Ghosted' });
     expect(res.status).toBe(400);

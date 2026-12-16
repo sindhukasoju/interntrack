@@ -7,6 +7,7 @@ const STATUSES = ['Wishlist', 'Applied', 'Assessment', 'Interview', 'Offer', 'Re
 const CLOSED_STATUSES = ['Offer', 'Rejected'];
 
 const WORK_MODES = ['On-site', 'Remote', 'Hybrid'];
+const PRIORITIES = ['Low', 'Medium', 'High'];
 
 // Sort options the list endpoint accepts (?sort=...) mapped to MongoDB sort objects.
 const SORT_OPTIONS = {
@@ -16,4 +17,4 @@ const SORT_OPTIONS = {
   company: { company: 1 },
 };
 
-module.exports = { STATUSES, CLOSED_STATUSES, WORK_MODES, SORT_OPTIONS };
+module.exports = { STATUSES, CLOSED_STATUSES, WORK_MODES, PRIORITIES, SORT_OPTIONS };

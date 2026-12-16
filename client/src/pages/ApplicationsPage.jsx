@@ -162,7 +162,7 @@ export default function ApplicationsPage() {
                     <td data-label="Company & role">
                       <Link to={`/applications/${app._id}/edit`} className="app-company">{app.company}</Link>
                       <div className="muted small">
-                        {app.role} · {app.workMode}{app.location ? ` · ${app.location}` : ''}
+                        {app.role} · {app.workMode}{app.location ? ` · ${app.location}` : ''} · Priority: {app.priority || 'Medium'}
                       </div>
                     </td>
                     <td data-label="Status">

@@ -3,6 +3,8 @@ export const STATUSES = ['Wishlist', 'Applied', 'Assessment', 'Interview', 'Offe
 
 export const WORK_MODES = ['On-site', 'Remote', 'Hybrid'];
 
+export const PRIORITIES = ['Low', 'Medium', 'High'];
+
 export const SORT_OPTIONS = [
   { value: 'newest', label: 'Newest first' },
   { value: 'oldest', label: 'Oldest first' },

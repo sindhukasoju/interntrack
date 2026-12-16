@@ -26,6 +26,7 @@ describe('Application model', () => {
     expect(await errorsOf(app)).toEqual({});
     expect(app.status).toBe('Applied');
     expect(app.workMode).toBe('On-site');
+    expect(app.priority).toBe('Medium');
   });
 
   it('rejects an unknown status', async () => {

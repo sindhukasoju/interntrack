@@ -6,7 +6,7 @@ const { STATUSES, CLOSED_STATUSES, SORT_OPTIONS } = require('../constants');
 // (e.g. "user" or "statusHistory") is ignored, so a client cannot
 // assign an application to someone else.
 const EDITABLE_FIELDS = [
-  'company', 'role', 'status', 'workMode', 'location',
+  'company', 'role', 'status', 'workMode', 'priority', 'location',
   'stipend', 'jobLink', 'deadline', 'appliedOn', 'notes',
 ];
 

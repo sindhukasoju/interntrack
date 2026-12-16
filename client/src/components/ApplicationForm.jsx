@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import FormField from './FormField';
 import Alert from './Alert';
-import { STATUSES, WORK_MODES } from '../utils/constants';
+import { STATUSES, WORK_MODES, PRIORITIES } from '../utils/constants';
 import { toDateInput } from '../utils/format';
 import { validateApplication } from '../utils/validation';
 import { getErrorMessage, getFieldErrors } from '../api/http';
@@ -12,6 +12,7 @@ const EMPTY_VALUES = {
   role: '',
   status: 'Applied',
   workMode: 'On-site',
+  priority: 'Medium',
   location: '',
   stipend: '',
   jobLink: '',
@@ -28,6 +29,7 @@ export function toFormValues(application) {
     role: application.role,
     status: application.status,
     workMode: application.workMode,
+    priority: application.priority || 'Medium',
     location: application.location || '',
     stipend: application.stipend ?? '',
     jobLink: application.jobLink || '',
@@ -44,6 +46,7 @@ function toPayload(values) {
     role: values.role.trim(),
     status: values.status,
     workMode: values.workMode,
+    priority: values.priority,
     location: values.location.trim(),
     stipend: values.stipend === '' ? null : Number(values.stipend),
     jobLink: values.jobLink.trim(),
@@ -120,6 +123,12 @@ export default function ApplicationForm({ initialValues = EMPTY_VALUES, onSubmit
         <FormField id="workMode" label="Work mode" error={errors.workMode}>
           <select {...inputProps('workMode')}>
             {WORK_MODES.map((m) => <option key={m} value={m}>{m}</option>)}
+          </select>
+        </FormField>
+
+        <FormField id="priority" label="Priority" error={errors.priority}>
+          <select {...inputProps('priority')}>
+            {PRIORITIES.map((priority) => <option key={priority} value={priority}>{priority}</option>)}
           </select>
         </FormField>
 

@@ -1,5 +1,5 @@
 const { body, param, query } = require('express-validator');
-const { STATUSES, WORK_MODES, SORT_OPTIONS } = require('../constants');
+const { STATUSES, WORK_MODES, PRIORITIES, SORT_OPTIONS } = require('../constants');
 
 const idRule = [param('id').isMongoId().withMessage('Invalid application id')];
 
@@ -23,6 +23,7 @@ function fieldRules({ isUpdate }) {
     requiredText('role', 'Role'),
     body('status').optional().isIn(STATUSES).withMessage(`Status must be one of: ${STATUSES.join(', ')}`),
     body('workMode').optional().isIn(WORK_MODES).withMessage(`Work mode must be one of: ${WORK_MODES.join(', ')}`),
+    body('priority').optional().isIn(PRIORITIES).withMessage(`Priority must be one of: ${PRIORITIES.join(', ')}`),
     body('location').optional({ values: 'null' }).isString().trim()
       .isLength({ max: 100 }).withMessage('Location can be at most 100 characters'),
     body('stipend').optional(clearable)
