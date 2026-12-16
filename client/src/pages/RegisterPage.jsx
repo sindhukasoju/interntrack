@@ -1,49 +1,18 @@
-import { useState } from 'react';
 import { Link } from 'react-router';
 import { useAuth } from '../context/AuthContext';
-import { getErrorMessage, getFieldErrors } from '../api/http';
+import useForm from '../hooks/useForm';
 import { validateRegister } from '../utils/validation';
 import FormField from '../components/FormField';
 import Alert from '../components/Alert';
 
 export default function RegisterPage() {
   const { register } = useAuth();
-
-  const [values, setValues] = useState({ name: '', email: '', password: '', confirmPassword: '' });
-  const [errors, setErrors] = useState({});
-  const [formError, setFormError] = useState('');
-  const [submitting, setSubmitting] = useState(false);
-
-  function handleChange(event) {
-    const { name, value } = event.target;
-    setValues((prev) => ({ ...prev, [name]: value }));
-    if (errors[name]) setErrors((prev) => ({ ...prev, [name]: undefined }));
-  }
-
-  async function handleSubmit(event) {
-    event.preventDefault();
-    const clientErrors = validateRegister(values);
-    setErrors(clientErrors);
-    if (Object.keys(clientErrors).length > 0) return;
-
-    setSubmitting(true);
-    setFormError('');
-    try {
-      // On success PublicOnlyRoute sees the new user and redirects to the dashboard.
-      await register({ name: values.name.trim(), email: values.email.trim(), password: values.password });
-    } catch (err) {
-      setErrors(getFieldErrors(err));
-      setFormError(getErrorMessage(err));
-      setSubmitting(false);
-    }
-  }
-
-  const field = (name) => ({
-    id: name,
-    name,
-    value: values[name],
-    onChange: handleChange,
-    'aria-invalid': Boolean(errors[name]),
+  const { errors, formError, submitting, handleSubmit, field } = useForm({
+    initialValues: { name: '', email: '', password: '', confirmPassword: '' },
+    validate: validateRegister,
+    // On success PublicOnlyRoute sees the new user and redirects to the dashboard.
+    onSubmit: (values) =>
+      register({ name: values.name.trim(), email: values.email.trim(), password: values.password }),
   });
 
   return (
