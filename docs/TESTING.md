@@ -30,7 +30,7 @@ Use a separate test database: the tests delete everything in it.
 | Validation rules | `tests/unit/validators.test.js` | required fields, enums, URL, dates, numbers, type conversion, update vs create, list filters |
 | Schemas | `tests/unit/models.test.js` | required fields, defaults, enums, negative stipend, email lowercasing, password hidden in JSON |
 | Auth API + DB | `tests/integration/auth.test.js` | register, password stored as bcrypt hash, duplicate email (case-insensitive), login, same error for unknown email and wrong password, `/me`, token of a deleted user |
-| Applications API + DB | `tests/integration/applications.test.js` | create, `user` field in body ignored, field errors, users only see their own data, filter, search (case-insensitive, special characters), sorting (undated last for deadline), get/update/delete, other users get 404 and cannot change or delete, status history, clearing a date, stats counts and 7-day window |
+| Applications API + DB | `tests/integration/applications.test.js` | create, `user` field in body ignored, field errors, priority (default, valid/invalid, update), users only see their own data, filter, search (case-insensitive, special characters), sorting (undated last for deadline), get/update/delete, other users get 404 and cannot change or delete, status history, clearing a date, stats counts and 7-day window |
 
 ## Manual test checklist (frontend)
 
@@ -58,3 +58,6 @@ Run both servers, open http://localhost:5173 and tick each row.
 | 18 | Backend down | Stop the API server, reload the dashboard | "Cannot reach the server" with a Try again button | ☐ |
 | 19 | Data isolation | Register a second user | Sees none of the first user's applications | ☐ |
 | 20 | Mobile | DevTools device toolbar, ~390px wide | Table becomes cards; nothing overflows | ☐ |
+| 21 | Priority default | Add an application without changing the priority field | Saved as `Medium` and shown in the list | ☐ |
+| 22 | Edit priority | Change an application's priority to `High`, save, and refresh (`F5`) | `High` priority is kept and shown in the list | ☐ |
+| 23 | Database check | In MongoDB Atlas → Browse Collections → `interntrack`, open `users` and `applications` | Passwords start with `$2b$`; saved applications appear in `applications` | ☐ |

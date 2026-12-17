@@ -239,6 +239,15 @@ TODO: summarise 3–5 real tasks from [docs/AI_USAGE.md](docs/AI_USAGE.md).
 - **Integration tests (`server/tests/integration`)**: run the real API against an in-memory MongoDB: register/login/me, duplicate emails, password hashing, creating/listing/filtering/searching/sorting, ownership checks (users cannot read, change or delete each other's data), status history, clearing fields, deleting, and the dashboard stats.
 - **Manual testing**: the checklist in [docs/TESTING.md](docs/TESTING.md) covers every user workflow in the browser.
 
+## Bugs found and fixed
+
+| Bug | Cause | Fix |
+|---|---|---|
+| After logging in from a saved link (e.g. `/applications?sort=deadline`), the user landed on the dashboard instead of the page they wanted | Two redirects ran at once: the login page sent the user to the saved page, but the guard around the login page sent them to `/`, and that one won | `PublicOnlyRoute` is now the only place that redirects after login, and it uses the saved page (`location.state.from`) |
+| Sorting by deadline showed applications with no deadline first | MongoDB puts empty (`null`) values first in an ascending sort | Applications without a deadline are moved to the end after the query; an integration test covers this |
+| The "due in the next 7 days" list could be off by a day depending on the server's time zone | Deadlines are stored as midnight UTC, but the 7-day window was worked out in the server's local time | The window is now worked out in UTC |
+| The "Applied on" date box was taller than the box next to it, and on phones the Edit button sat in the middle of the card | CSS grid stretching, and a CSS rule that was overridden by a more specific one | Added `align-content: start` to form fields and a more specific rule for the mobile buttons |
+
 ## Known limitations
 
 - The login token is stored in `localStorage`. This is simple and common, but an XSS bug could read it; an `httpOnly` cookie would be safer.
