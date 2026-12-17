@@ -2,7 +2,6 @@
 
 A full-stack MERN web app that helps students keep track of every internship and placement application in one place: where they applied, what stage each one is at, and which deadlines are coming up.
 
-> **Live demo:** TODO — add your deployed link or a demo video link here
 > **Author:** Kasoju Sindhu
 
 ---
@@ -100,6 +99,7 @@ interntrack/
 │       ├── api/                 Axios instance + one function per API call
 │       ├── components/          Layout, route guards, form, shared UI
 │       ├── context/             AuthContext (logged-in user, login/logout)
+│       ├── hooks/               useForm (shared form logic for login and register)
 │       ├── pages/               One component per screen
 │       └── utils/               Constants, date/money formatting, form validation
 ├── server/                      Express API
@@ -201,8 +201,6 @@ npm run test:unit   # only the tests that need no database
 
 ## 7. Screenshots
 
-TODO: add your screenshots to `docs/screenshots/` with these names (or update the paths).
-
 | Dashboard | Applications list |
 |---|---|
 | ![Dashboard](docs/screenshots/dashboard.png) | ![Applications list](docs/screenshots/applications.png) |
@@ -213,30 +211,42 @@ TODO: add your screenshots to `docs/screenshots/` with these names (or update th
 
 ## 8. AI development experience with Code0
 
-TODO: write this section yourself, based on how you actually used Code0. A few honest paragraphs work best:
-- how you used Code0 during the project (understanding code, generating, testing, debugging, refactoring),
-- what it was good at and where its output was wrong or needed changes,
-- how you checked its output (running tests, reading the code, trying the app),
-- whether you used any other AI tools and for what.
+I used AI tools throughout this project and checked their output against the code and the running app before relying on it.
 
-The full log is in [docs/AI_USAGE.md](docs/AI_USAGE.md).
+**Tools used**
+- **Code0 (VS Code extension):** used through its Chat to understand how a request travels through the app, to review the priority feature, and to review the `useForm` hook. Details are in section 9 and [docs/AI_USAGE.md](docs/AI_USAGE.md).
+- **Claude (Anthropic):** generated the first version of the project: the Express API, the React frontend, the tests and the documentation.
+- **Antigravity (Google):** wrote the integration tests for the priority field and refactored the login and register forms into a `useForm` hook.
+- The priority field itself (commit `eb3fb8f`) was added with AI assistance before the tests and the refactor.
+
+**How Code0 helped**
+Code0 was most useful for understanding and reviewing code that already existed. For the `PATCH /api/applications/:id` request, it traced every step across ten files, from the React page through the Axios client, the `protect` and `validate` middleware, the controller and the Mongoose model, with file and line references. That was much faster than following the path by hand, and it also pointed out that two different screens (the list dropdown and the edit form) use the same API call. As a reviewer, it found two real gaps in the priority feature and gave a careful line-by-line explanation of the `useForm` hook.
+
+**Where I had to check or correct it**
+- Code0 could not read the Git history in its workspace, so its review of the priority commit was based on the current files rather than the commit itself. I compared its findings with the commit on GitHub myself.
+- It reported that `submitting` stays `true` after a successful submit in `useForm` as a bug. I disagreed: on success the user is logged in and `PublicOnlyRoute` redirects away from the form, so the form disappears and is never stuck. The value only needs resetting when submitting fails, which the hook already does.
+- Several of its other findings were limitations for possible future use (checkboxes, forms whose initial values load later) or scope choices (priority on the dashboard), not bugs in the current app. I recorded them instead of changing the code.
+
+**How I verified AI-generated code**
+- Followed each explanation in the code itself, file by file, instead of trusting it.
+- Ran the full test suite (`npm test`, 63 tests) after each change.
+- Tested every workflow in the browser with the checklist in [docs/TESTING.md](docs/TESTING.md), and checked the saved data in MongoDB Atlas (bcrypt-hashed passwords, each application linked to its user, status history saved).
+- Committed each task separately, so the Git history shows exactly what each one changed.
 
 ## 9. Specific tasks where Code0 was used
 
-TODO: summarise 3–5 real tasks from [docs/AI_USAGE.md](docs/AI_USAGE.md).
-
 | # | Task | How Code0 helped | What I verified myself | Outcome |
 |---|---|---|---|---|
-| 1 | TODO | TODO | TODO | TODO |
-| 2 | TODO | TODO | TODO | TODO |
-| 3 | TODO | TODO | TODO | TODO |
+| 1 | **Application understanding:** how `PATCH /api/applications/:id` works | Traced the request step by step through 10 files with file and line references, including both screens that send it | Opened each file and line it named and followed the same path: routes → `protect` → `validate` → `updateApplication` → model → error handler | Its explanation matched the code; I now understand how the frontend, middleware, controller and database connect |
+| 2 | **Code review:** the priority feature | Found two gaps: the list can't be filtered by priority (neither the UI nor the API), and the dashboard doesn't show priority. Confirmed the rest is wired through model, validation, form, list and tests | Checked the app and the commit on GitHub: both gaps are real, and the dashboard one is a scope choice | Kept the feature as it is; added "filter by priority" to Future improvements |
+| 3 | **Code review:** the `useForm` hook | Explained the hook line by line and listed five possible issues | Read the hook beside its answer and tested login and register in the browser (empty form, wrong password, successful login) | Disagreed with issue 1 (intentional, see section 8); recorded the rest as limitations for future reuse |
 
 ---
 
 ## Testing
 
 - **Unit tests (`server/tests/unit`)**: request validation, auth guard (missing, malformed, forged and expired tokens), JSON parse errors, 404 handling, and Mongoose schema rules. No database needed.
-- **Integration tests (`server/tests/integration`)**: run the real API against an in-memory MongoDB: register/login/me, duplicate emails, password hashing, creating/listing/filtering/searching/sorting, ownership checks (users cannot read, change or delete each other's data), status history, clearing fields, deleting, and the dashboard stats.
+- **Integration tests (`server/tests/integration`)**: run the real API against an in-memory MongoDB: register/login/me, duplicate emails, password hashing, creating/listing/filtering/searching/sorting, ownership checks (users cannot read, change or delete each other's data), status history, clearing fields, deleting, priority (default, valid and invalid values, updates), and the dashboard stats.
 - **Manual testing**: the checklist in [docs/TESTING.md](docs/TESTING.md) covers every user workflow in the browser.
 
 ## Bugs found and fixed
@@ -256,10 +266,12 @@ TODO: summarise 3–5 real tasks from [docs/AI_USAGE.md](docs/AI_USAGE.md).
 - Dates (deadline, applied on) are stored as calendar dates in UTC. Near midnight, the "due in the next 7 days" window can be a few hours off for users far from UTC.
 - When sorting by deadline, applications without a deadline are moved to the end in Node after the database query. This is fine at this scale; a large dataset would do it in the database.
 - There are no automated frontend tests; the UI was tested manually with the checklist.
+- When the API server is unreachable, the app shows a general "Something went wrong" message instead of "Cannot reach the server" during development, and reloading the page in that state logs the user out (row 18 in [docs/TESTING.md](docs/TESTING.md)). The cause is that the session check treats any error as an invalid login.
 
 ## Future improvements
 
 - Email or browser reminders before a deadline
 - Pagination and a Kanban board view (drag an application between stages)
+- Filter and sort applications by priority
 - Export to CSV
 - httpOnly cookie sessions, rate limiting and password reset
